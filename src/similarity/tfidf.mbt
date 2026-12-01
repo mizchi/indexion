@@ -16,6 +16,9 @@ pub fn TfidfStrategy::new() -> TfidfStrategy {
 }
 
 ///|
+pub extend TfidfStrategy with SimilarityStrategy::{name, distance, similarity}
+
+///|
 pub impl SimilarityStrategy for TfidfStrategy with name(self) {
   ignore(self)
   "tfidf"

@@ -88,7 +88,7 @@ struct FileCluster {
 }
 
 ///|
-fn get_arg_value(arg : String, prefix_len : Int) -> String {
+fn get_arg_value(arg : String, prefix_len : Int32) -> String {
   let chars = arg.to_array()
   if prefix_len >= chars.length() {
     return ""
@@ -132,18 +132,21 @@ fn parse_double(s : String) -> Double {
 }
 
 ///|
-pub fn parse_args(args : Array[String], start_idx : Int) -> RefactorPlanConfig {
+pub fn parse_args(
+  args : Array[String],
+  start_idx : Int32,
+) -> RefactorPlanConfig {
   let mut config = RefactorPlanConfig::default()
   for i = start_idx; i < args.length(); i = i + 1 {
     let arg = args[i]
     if arg == "--help" || arg == "-h" {
-      config = { ..config, show_help: true }
+      config = { ..config, show_help: true, }
     } else if arg.has_prefix("--threshold=") {
       let value = get_arg_value(arg, 12)
-      config = { ..config, threshold: parse_double(value) }
+      config = { ..config, threshold: parse_double(value), }
     } else if arg.has_prefix("--strategy=") {
       let value = get_arg_value(arg, 11)
-      config = { ..config, strategy: value }
+      config = { ..config, strategy: value, }
     } else if arg.has_prefix("--include=") {
       let value = get_arg_value(arg, 10)
       config.includes.push(value)
@@ -153,9 +156,9 @@ pub fn parse_args(args : Array[String], start_idx : Int) -> RefactorPlanConfig {
     } else if arg.has_prefix("--output=") || arg.has_prefix("-o=") {
       let prefix_len = if arg.has_prefix("--output=") { 9 } else { 3 }
       let value = get_arg_value(arg, prefix_len)
-      config = { ..config, output: value }
+      config = { ..config, output: value, }
     } else if not(arg.has_prefix("-")) && config.target_dir.length() == 0 {
-      config = { ..config, target_dir: arg }
+      config = { ..config, target_dir: arg, }
     }
   }
   config
@@ -163,23 +166,33 @@ pub fn parse_args(args : Array[String], start_idx : Int) -> RefactorPlanConfig {
 
 ///|
 pub fn show_help() -> Unit {
-  println("indexion plan refactor - Generate refactoring plan from similarity analysis")
+  println(
+    "indexion plan refactor - Generate refactoring plan from similarity analysis",
+  )
   println("")
   println("Usage:")
   println("  indexion plan refactor [options] <directory>")
   println("")
   println("Options:")
   println("  --threshold=FLOAT    Similarity threshold (default: 0.7 = 70%)")
-  println("  --strategy=NAME      Similarity strategy: hybrid, ncd, tfidf (default: tfidf)")
-  println("  --include=PATTERN    Include files matching pattern (can be repeated)")
-  println("  --exclude=PATTERN    Exclude files matching pattern (can be repeated)")
+  println(
+    "  --strategy=NAME      Similarity strategy: hybrid, ncd, tfidf (default: tfidf)",
+  )
+  println(
+    "  --include=PATTERN    Include files matching pattern (can be repeated)",
+  )
+  println(
+    "  --exclude=PATTERN    Exclude files matching pattern (can be repeated)",
+  )
   println("  --output=FILE, -o=   Output file path (default: stdout)")
   println("  --help               Show this help message")
   println("")
   println("Examples:")
   println("  indexion plan refactor src/")
   println("  indexion plan refactor --threshold=0.8 --exclude=*_test.mbt src/")
-  println("  indexion plan refactor --include=*.mbt --exclude=*_wbtest.mbt -o=refactor.md src/")
+  println(
+    "  indexion plan refactor --include=*.mbt --exclude=*_wbtest.mbt -o=refactor.md src/",
+  )
   println("")
   println("Patterns:")
   println("  *           Match any characters")
@@ -198,9 +211,9 @@ fn matches_pattern(filename : String, pattern : String) -> Bool {
 ///|
 fn matches_pattern_impl(
   fname : Array[Char],
-  fi : Int,
+  fi : Int32,
   pat : Array[Char],
-  pi : Int
+  pi : Int32,
 ) -> Bool {
   // Both exhausted
   if fi >= fname.length() && pi >= pat.length() {
@@ -239,7 +252,7 @@ fn matches_pattern_impl(
 fn should_include_file(
   filename : String,
   includes : Array[String],
-  excludes : Array[String]
+  excludes : Array[String],
 ) -> Bool {
   // Check excludes first
   for pattern in excludes {
@@ -265,7 +278,7 @@ fn should_include_file(
 fn collect_files(
   dir : String,
   includes : Array[String],
-  excludes : Array[String]
+  excludes : Array[String],
 ) -> Array[(String, String)] {
   let files : Array[(String, String)] = []
   collect_files_recursive(dir, includes, excludes, files, "")
@@ -278,7 +291,7 @@ fn collect_files_recursive(
   includes : Array[String],
   excludes : Array[String],
   files : Array[(String, String)],
-  prefix : String
+  prefix : String,
 ) -> Unit {
   let clean_dir = if dir.has_suffix("/") {
     let chars = dir.to_array()
@@ -340,31 +353,31 @@ fn calc_similarity(text1 : String, text2 : String, strategy : String) -> Double 
 fn find_clusters(
   files : Array[(String, String)],
   pairs : Array[SimilarPair],
-  threshold : Double
+  threshold : Double,
 ) -> Array[FileCluster] {
   let n = files.length()
   if n == 0 {
     return []
   }
   // Create file index map
-  let file_index : Map[String, Int] = {}
+  let file_index : Map[String, Int32] = {}
   for i, f in files {
     file_index.set(f.0, i)
   }
   // Union-Find parent array
-  let parent : Array[Int] = []
+  let parent : Array[Int32] = []
   for i = 0; i < n; i = i + 1 {
     parent.push(i)
   }
   // Find with path compression
-  fn find(x : Int) -> Int {
+  fn find(x : Int32) -> Int32 {
     if parent[x] != x {
       parent[x] = find(parent[x])
     }
     parent[x]
   }
   // Union
-  fn union(x : Int, y : Int) -> Unit {
+  fn union(x : Int32, y : Int32) -> Unit {
     let px = find(x)
     let py = find(y)
     if px != py {
@@ -381,7 +394,7 @@ fn find_clusters(
     }
   }
   // Group files by their root
-  let groups : Map[Int, Array[String]] = {}
+  let groups : Map[Int32, Array[String]] = {}
   for i, f in files {
     let root = find(i)
     match groups.get(root) {
@@ -434,7 +447,7 @@ fn find_clusters(
           }
         }
       }
-      clusters.push({ files: group, pairs: cluster_pairs })
+      clusters.push({ files: group, pairs: cluster_pairs, })
     }
   }
   // Sort clusters by max similarity (descending)
@@ -471,14 +484,16 @@ fn format_percent(d : Double) -> String {
 /// Generate markdown output.
 fn generate_markdown(
   clusters : Array[FileCluster],
-  config : RefactorPlanConfig
+  config : RefactorPlanConfig,
 ) -> String {
   let buf = StringBuilder::new()
   buf.write_string("# Refactoring Plan\n\n")
   buf.write_string("Generated by `indexion plan refactor`\n\n")
   buf.write_string("## Configuration\n\n")
   buf.write_string("- **Directory**: `" + config.target_dir + "`\n")
-  buf.write_string("- **Threshold**: " + format_percent(config.threshold) + "\n")
+  buf.write_string(
+    "- **Threshold**: " + format_percent(config.threshold) + "\n",
+  )
   buf.write_string("- **Strategy**: " + config.strategy + "\n")
   if config.includes.length() > 0 {
     buf.write_string("- **Includes**: ")
@@ -507,7 +522,11 @@ fn generate_markdown(
     return buf.to_string()
   }
   buf.write_string("## Summary\n\n")
-  buf.write_string("Found **" + clusters.length().to_string() + "** groups of similar files.\n\n")
+  buf.write_string(
+    "Found **" +
+    clusters.length().to_string() +
+    "** groups of similar files.\n\n",
+  )
   buf.write_string("---\n\n")
   buf.write_string("## Refactoring Checklist\n\n")
   for i, cluster in clusters {
@@ -517,7 +536,9 @@ fn generate_markdown(
     } else {
       "N/A"
     }
-    buf.write_string("### Group " + group_num.to_string() + " (max: " + max_sim + ")\n\n")
+    buf.write_string(
+      "### Group " + group_num.to_string() + " (max: " + max_sim + ")\n\n",
+    )
     buf.write_string("**Files:**\n")
     for file in cluster.files {
       buf.write_string("- `" + file + "`\n")
@@ -527,9 +548,15 @@ fn generate_markdown(
     buf.write_string("| File 1 | File 2 | Similarity |\n")
     buf.write_string("|--------|--------|------------|\n")
     for pair in cluster.pairs {
-      buf.write_string("| `" + pair.file1 + "` | `" + pair.file2 + "` | " + format_percent(
-          pair.similarity,
-        ) + " |\n")
+      buf.write_string(
+        "| `" +
+        pair.file1 +
+        "` | `" +
+        pair.file2 +
+        "` | " +
+        format_percent(pair.similarity) +
+        " |\n",
+      )
     }
     buf.write_string("\n")
     buf.write_string("**Action Items:**\n")
@@ -547,7 +574,7 @@ fn generate_markdown(
 }
 
 ///|
-pub fn run(args : Array[String], start_idx : Int) -> Unit {
+pub fn run(args : Array[String], start_idx : Int32) -> Unit {
   let config = parse_args(args, start_idx)
   if config.show_help {
     show_help()
@@ -571,7 +598,7 @@ pub fn run(args : Array[String], start_idx : Int) -> Unit {
     for j = i + 1; j < files.length(); j = j + 1 {
       let sim = calc_similarity(files[i].1, files[j].1, config.strategy)
       if sim >= config.threshold {
-        pairs.push({ file1: files[i].0, file2: files[j].0, similarity: sim })
+        pairs.push({ file1: files[i].0, file2: files[j].0, similarity: sim, })
       }
     }
   }
@@ -585,7 +612,7 @@ pub fn run(args : Array[String], start_idx : Int) -> Unit {
       @fs.write_string_to_file(config.output, markdown)
       println("Refactoring plan written to: " + config.output)
     } catch {
-      e => println("Error writing file: " + e.to_string())
+      e => println("Error writing file: \{@debug.to_string(e)}")
     }
   } else {
     println(markdown)

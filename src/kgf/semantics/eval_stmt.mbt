@@ -71,7 +71,7 @@ fn eval_stmt_note(
   ctx : SemEvalCtx,
 ) -> Unit {
   let payload_map : Map[String, Json] = {}
-  payload_map.set("type", note_type.to_json())
+  payload_map.set("type", ToJson::to_json(note_type))
   match payload {
     Some(payload_expr) => {
       let payload_json = eval_expr(payload_expr, env, ctx)

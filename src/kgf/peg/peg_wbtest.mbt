@@ -1,55 +1,55 @@
 ///|
 test "parse_expr: simple identifier" {
   let node = parse_expr("FOO")
-  inspect(node, content="Sym(\"FOO\")")
+  debug_inspect(node, content="Sym(\"FOO\")")
 }
 
 ///|
 test "parse_expr: sequence" {
   let node = parse_expr("FOO BAR")
-  inspect(node, content="Seq([Sym(\"FOO\"), Sym(\"BAR\")])")
+  debug_inspect(node, content="Seq([Sym(\"FOO\"), Sym(\"BAR\")])")
 }
 
 ///|
 test "parse_expr: choice" {
   let node = parse_expr("FOO | BAR")
-  inspect(node, content="Choice([Sym(\"FOO\"), Sym(\"BAR\")])")
+  debug_inspect(node, content="Choice([Sym(\"FOO\"), Sym(\"BAR\")])")
 }
 
 ///|
 test "parse_expr: star" {
   let node = parse_expr("FOO*")
-  inspect(node, content="Star(Sym(\"FOO\"))")
+  debug_inspect(node, content="Star(Sym(\"FOO\"))")
 }
 
 ///|
 test "parse_expr: plus" {
   let node = parse_expr("FOO+")
-  inspect(node, content="Plus(Sym(\"FOO\"))")
+  debug_inspect(node, content="Plus(Sym(\"FOO\"))")
 }
 
 ///|
 test "parse_expr: optional" {
   let node = parse_expr("FOO?")
-  inspect(node, content="Optional(Sym(\"FOO\"))")
+  debug_inspect(node, content="Optional(Sym(\"FOO\"))")
 }
 
 ///|
 test "parse_expr: label" {
   let node = parse_expr("name:FOO")
-  inspect(node, content="Label(\"name\", Sym(\"FOO\"))")
+  debug_inspect(node, content="Label(\"name\", Sym(\"FOO\"))")
 }
 
 ///|
 test "parse_expr: parentheses" {
   let node = parse_expr("(FOO BAR)")
-  inspect(node, content="Seq([Sym(\"FOO\"), Sym(\"BAR\")])")
+  debug_inspect(node, content="Seq([Sym(\"FOO\"), Sym(\"BAR\")])")
 }
 
 ///|
 test "parse_expr: brackets for optional" {
   let node = parse_expr("[FOO]")
-  inspect(node, content="Optional(Sym(\"FOO\"))")
+  debug_inspect(node, content="Optional(Sym(\"FOO\"))")
 }
 
 ///|

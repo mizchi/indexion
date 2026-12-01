@@ -4,9 +4,10 @@
 ///|
 /// Content hash (SHA-256 truncated to 32 hex characters).
 /// Used as content-addressed identifier for chunks.
+#derive(Eq, Show, ToJson, @json.FromJson, Hash, Debug)
 pub struct ContentHash {
   value : String
-} derive(Eq, Show, ToJson, @json.FromJson, Hash)
+}
 
 ///|
 /// A symbolic reference to an external module (not yet resolved).
@@ -14,6 +15,7 @@ pub struct ContentHash {
 /// - "npm:lodash" - external npm package
 /// - "@myorg/core:src/utils.ts" - workspace package module
 /// - "shared:src/helpers.ts" - unscoped workspace package
+#derive(Eq, Show, ToJson, @json.FromJson)
 pub struct SymbolicRef {
   /// The symbolic reference string.
   ref_str : String
@@ -21,7 +23,7 @@ pub struct SymbolicRef {
   edge_kind : String
   /// Original import specifier from source code.
   via : String
-} derive(Eq, Show, ToJson, @json.FromJson)
+}
 
 ///|
 /// A chunk represents a single module's contribution to the graph.
@@ -30,6 +32,7 @@ pub struct SymbolicRef {
 /// - All symbols declared in that module
 /// - All edges originating from that module
 /// - References to external modules (symbolic, resolved later)
+#derive(Eq, Show, ToJson, @json.FromJson)
 pub struct ModuleChunk {
   /// Content hash of this chunk.
   hash : ContentHash
@@ -47,11 +50,12 @@ pub struct ModuleChunk {
   spec_hash : ContentHash
   /// Symbolic references to external modules.
   external_refs : Array[SymbolicRef]
-} derive(Eq, Show, ToJson, @json.FromJson)
+}
 
 ///|
 /// Root manifest for a KGF CAS store.
 /// This is the entry point for accessing the cached graph.
+#derive(Eq, Show, ToJson, @json.FromJson)
 pub struct CASManifest {
   /// Creation timestamp (ISO 8601).
   created_at : String
@@ -61,17 +65,19 @@ pub struct CASManifest {
   spec_hash : ContentHash
   /// Map of module ID to chunk hash.
   modules : Map[String, ContentHash]
-} derive(Eq, Show, ToJson, @json.FromJson)
+}
 
 ///|
 /// Error information for indexing failures.
+#derive(Eq, Show)
 pub struct IndexError {
   module_id : String
   error : String
-} derive(Eq, Show)
+}
 
 ///|
 /// Result of indexing a single module.
+#derive(Eq, Show)
 pub enum IndexModuleResult {
   /// Successfully indexed the module.
   Success(ModuleChunk)
@@ -79,7 +85,7 @@ pub enum IndexModuleResult {
   Cached(ContentHash)
   /// Error occurred during indexing.
   Error(IndexError)
-} derive(Eq, Show)
+}
 
 ///|
 /// Create a new SymbolicRef.
@@ -88,7 +94,7 @@ pub fn SymbolicRef::new(
   edge_kind : String,
   via : String,
 ) -> SymbolicRef {
-  { ref_str, edge_kind, via }
+  { ref_str, edge_kind, via, }
 }
 
 ///|
@@ -146,7 +152,7 @@ pub fn ContentHash::to_string(self : ContentHash) -> String {
 ///|
 /// Create a ContentHash from a String (no validation).
 pub fn ContentHash::from_string(s : String) -> ContentHash {
-  { value: s }
+  { value: s, }
 }
 
 ///|
@@ -157,7 +163,7 @@ pub fn CASManifest::new(
   spec_hash : ContentHash,
   modules : Map[String, ContentHash],
 ) -> CASManifest {
-  { created_at, updated_at, spec_hash, modules }
+  { created_at, updated_at, spec_hash, modules, }
 }
 
 ///|
@@ -182,5 +188,5 @@ pub fn CASManifest::with_spec_hash(
   spec_hash : ContentHash,
   updated_at : String,
 ) -> CASManifest {
-  { created_at: self.created_at, updated_at, spec_hash, modules: Map::new() }
+  { created_at: self.created_at, updated_at, spec_hash, modules: Map::new(), }
 }

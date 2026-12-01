@@ -16,6 +16,9 @@ pub fn NCDStrategy::new() -> NCDStrategy {
 }
 
 ///|
+pub extend NCDStrategy with SimilarityStrategy::{name, distance, similarity}
+
+///|
 pub impl SimilarityStrategy for NCDStrategy with name(self) {
   ignore(self)
   "ncd"

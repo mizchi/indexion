@@ -1,4 +1,5 @@
 import {
-  "moonbitlang/x/fs" @fs,
+  "moonbitlang/core/debug",
+  "moonbitlang/x/fs",
   "trkbt10/indexion/src/similarity" @sim,
 }

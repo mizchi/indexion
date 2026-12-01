@@ -1,0 +1,17 @@
+name = "trkbt10/indexion"
+
+version = "0.1.0"
+
+import {
+  "moonbitlang/x@0.5.9",
+}
+
+readme = "README.mbt.md"
+
+repository = "https://github.com/trkbt10/indexion"
+
+license = "Apache-2.0"
+
+keywords = [ ]
+
+description = ""

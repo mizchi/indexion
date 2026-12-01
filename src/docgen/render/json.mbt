@@ -16,9 +16,9 @@ pub fn render_json(graph : @graph.CodeGraph) -> String {
   for entry in graph.get_modules() {
     let m = entry.1
     let m_obj : Map[String, Json] = {}
-    m_obj.set("id", m.id.to_json())
+    m_obj.set("id", ToJson::to_json(m.id))
     match m.file {
-      Some(f) => m_obj.set("file", f.to_json())
+      Some(f) => m_obj.set("file", ToJson::to_json(f))
       None => ()
     }
     modules_arr.push(Json::object(m_obj))
@@ -28,12 +28,12 @@ pub fn render_json(graph : @graph.CodeGraph) -> String {
   let symbols_arr : Array[Json] = []
   for decl in decls {
     let s_obj : Map[String, Json] = {}
-    s_obj.set("id", decl.id.to_json())
-    s_obj.set("name", decl.name.to_json())
-    s_obj.set("kind", decl.kind.to_json())
-    s_obj.set("module", decl.module_id.to_json())
+    s_obj.set("id", ToJson::to_json(decl.id))
+    s_obj.set("name", ToJson::to_json(decl.name))
+    s_obj.set("kind", ToJson::to_json(decl.kind))
+    s_obj.set("module", ToJson::to_json(decl.module_id))
     match decl.doc {
-      Some(d) => s_obj.set("doc", d.to_json())
+      Some(d) => s_obj.set("doc", ToJson::to_json(d))
       None => ()
     }
     symbols_arr.push(Json::object(s_obj))
@@ -43,14 +43,14 @@ pub fn render_json(graph : @graph.CodeGraph) -> String {
   let deps_arr : Array[Json] = []
   for dep in deps {
     let d_obj : Map[String, Json] = {}
-    d_obj.set("from", dep.from.to_json())
-    d_obj.set("to", dep.to.to_json())
+    d_obj.set("from", ToJson::to_json(dep.from))
+    d_obj.set("to", ToJson::to_json(dep.to))
     match dep.via {
-      Some(v) => d_obj.set("via", v.to_json())
+      Some(v) => d_obj.set("via", ToJson::to_json(v))
       None => ()
     }
     match dep.dep_kind {
-      Some(k) => d_obj.set("dep_kind", k.to_json())
+      Some(k) => d_obj.set("dep_kind", ToJson::to_json(k))
       None => ()
     }
     deps_arr.push(Json::object(d_obj))
@@ -60,9 +60,9 @@ pub fn render_json(graph : @graph.CodeGraph) -> String {
   let calls_arr : Array[Json] = []
   for call in calls {
     let c_obj : Map[String, Json] = {}
-    c_obj.set("caller", call.caller.to_json())
-    c_obj.set("callee", call.callee.to_json())
-    c_obj.set("file", call.file.to_json())
+    c_obj.set("caller", ToJson::to_json(call.caller))
+    c_obj.set("callee", ToJson::to_json(call.callee))
+    c_obj.set("file", ToJson::to_json(call.file))
     calls_arr.push(Json::object(c_obj))
   }
   obj.set("calls", Json::array(calls_arr))
@@ -70,9 +70,9 @@ pub fn render_json(graph : @graph.CodeGraph) -> String {
   let hier_arr : Array[Json] = []
   for rel in hierarchy {
     let h_obj : Map[String, Json] = {}
-    h_obj.set("child", rel.child.to_json())
-    h_obj.set("parent", rel.parent.to_json())
-    h_obj.set("relation", rel.relation.to_json())
+    h_obj.set("child", ToJson::to_json(rel.child))
+    h_obj.set("parent", ToJson::to_json(rel.parent))
+    h_obj.set("relation", ToJson::to_json(rel.relation))
     hier_arr.push(Json::object(h_obj))
   }
   obj.set("hierarchy", Json::array(hier_arr))
@@ -80,9 +80,9 @@ pub fn render_json(graph : @graph.CodeGraph) -> String {
   let refs_arr : Array[Json] = []
   for ref_ in refs {
     let r_obj : Map[String, Json] = {}
-    r_obj.set("symbol", ref_.symbol.to_json())
-    r_obj.set("site", ref_.ref_site.to_json())
-    r_obj.set("kind", ref_.ref_kind.to_json())
+    r_obj.set("symbol", ToJson::to_json(ref_.symbol))
+    r_obj.set("site", ToJson::to_json(ref_.ref_site))
+    r_obj.set("kind", ToJson::to_json(ref_.ref_kind))
     refs_arr.push(Json::object(r_obj))
   }
   obj.set("references", Json::array(refs_arr))
