@@ -39,7 +39,7 @@ fn json_to_number(v : Json) -> Double {
     False => 0.0
     Number(n, ..) => n
     String(s) => {
-      let result : Double = @strconv.parse_double(s) catch { _ => 0.0 }
+      let result : Double = @string.parse_double(s) catch { _ => 0.0 }
       result
     }
     _ => 0.0
@@ -50,9 +50,9 @@ fn json_to_number(v : Json) -> Double {
 /// Evaluates a semantic expression and returns a Json value.
 pub fn eval_expr(expr : @types.SemExpr, env : Env, ctx : SemEvalCtx) -> Json {
   match expr {
-    Str(value) => value.to_json()
-    Num(value) => value.to_json()
-    Bool(value) => value.to_json()
+    Str(value) => ToJson::to_json(value)
+    Num(value) => ToJson::to_json(value)
+    Bool(value) => ToJson::to_json(value)
     Null => Json::null()
     Var(name) => eval_var(name, env, ctx)
     Call(name, args) => eval_call(name, args, env, ctx)
@@ -65,13 +65,13 @@ pub fn eval_expr(expr : @types.SemExpr, env : Env, ctx : SemEvalCtx) -> Json {
 fn eval_var(name : String, env : Env, ctx : SemEvalCtx) -> Json {
   // Check built-in variables first
   if name == "file" {
-    return ctx.file.to_json()
+    return ToJson::to_json(ctx.file)
   }
   if name == "root" {
-    return ctx.root.to_json()
+    return ToJson::to_json(ctx.root)
   }
   if name == "language" {
-    return ctx.language.to_json()
+    return ToJson::to_json(ctx.language)
   }
   // Check locals and labels
   match env.get(name) {
@@ -104,7 +104,7 @@ fn eval_call(
         ctx.root,
         ctx.file_exists,
       )
-      resolved.to_json()
+      ToJson::to_json(resolved)
     }
     "scope" => {
       let ns = if evaluated_args.length() > 0 {
@@ -118,17 +118,17 @@ fn eval_call(
         ""
       }
       match ctx.lookup_scope(ns, id) {
-        Some(v) => v.to_json()
+        Some(v) => ToJson::to_json(v)
         None => Json::null()
       }
     }
     "callId" =>
       match ctx.current_call_id() {
-        Some(id) => id.to_json()
+        Some(id) => ToJson::to_json(id)
         None => Json::null()
       }
-    "autoSym" => ctx.next_sym_id().to_json()
-    "autoCall" => ctx.next_call_id().to_json()
+    "autoSym" => ToJson::to_json(ctx.next_sym_id())
+    "autoCall" => ToJson::to_json(ctx.next_call_id())
     "collectRefs" => {
       let refs = ctx.collect_refs()
       let json_refs : Array[Json] = refs.map(fn(m) { Json::object(m) })
@@ -172,7 +172,7 @@ fn eval_func(
       for arg in evaluated_args {
         sb.write_string(json_to_string(arg))
       }
-      sb.to_string().to_json()
+      ToJson::to_json(sb.to_string())
     }
     "obj" => eval_func_obj(evaluated_args)
     "coalesce" =>
@@ -194,7 +194,7 @@ fn eval_func(
       } else {
         ""
       }
-      (a == b).to_json()
+      ToJson::to_json(a == b)
     }
     "add" => {
       let a = if evaluated_args.length() > 0 {
@@ -207,7 +207,7 @@ fn eval_func(
       } else {
         0.0
       }
-      (a + b).to_json()
+      ToJson::to_json(a + b)
     }
     "sub" => {
       let a = if evaluated_args.length() > 0 {
@@ -220,7 +220,7 @@ fn eval_func(
       } else {
         0.0
       }
-      (a - b).to_json()
+      ToJson::to_json(a - b)
     }
     "mul" => {
       let a = if evaluated_args.length() > 0 {
@@ -233,7 +233,7 @@ fn eval_func(
       } else {
         0.0
       }
-      (a * b).to_json()
+      ToJson::to_json(a * b)
     }
     "div" => {
       let a = if evaluated_args.length() > 0 {
@@ -249,7 +249,7 @@ fn eval_func(
       if b == 0.0 {
         Json::null()
       } else {
-        (a / b).to_json()
+        ToJson::to_json(a / b)
       }
     }
     "floor" => {
@@ -258,7 +258,7 @@ fn eval_func(
       } else {
         0.0
       }
-      n.floor().to_json()
+      ToJson::to_json(n.floor())
     }
     "hexToInt" => eval_func_hex_to_int(evaluated_args)
     "slice" => eval_func_slice(evaluated_args)
@@ -310,7 +310,7 @@ fn eval_func_hex_to_int(args : Array[Json]) -> Json {
         return Json::null()
       }
       match parse_hex(trimmed) {
-        Some(n) => n.to_double().to_json()
+        Some(n) => ToJson::to_json(n.to_double())
         None => Json::null()
       }
     }
@@ -368,7 +368,7 @@ fn is_hex_char(c : Char) -> Bool {
 
 ///|
 /// Parses a hexadecimal string to an integer.
-fn parse_hex(s : String) -> Int? {
+fn parse_hex(s : String) -> Int32? {
   let mut result = 0
   for c in s {
     let digit = hex_char_value(c)
@@ -382,7 +382,7 @@ fn parse_hex(s : String) -> Int? {
 
 ///|
 /// Gets the numeric value of a hex character.
-fn hex_char_value(c : Char) -> Int? {
+fn hex_char_value(c : Char) -> Int32? {
   if c >= '0' && c <= '9' {
     Some(c.to_int() - '0'.to_int())
   } else if c >= 'a' && c <= 'f' {
@@ -409,7 +409,7 @@ fn eval_func_slice(args : Array[Json]) -> Json {
       }
       let chars = s.to_array()
       if start > chars.length() {
-        return "".to_json()
+        return ToJson::to_json("")
       }
       let end = if start + len > chars.length() {
         chars.length()
@@ -420,7 +420,7 @@ fn eval_func_slice(args : Array[Json]) -> Json {
       for i = start; i < end; i = i + 1 {
         sb.write_char(chars[i])
       }
-      sb.to_string().to_json()
+      ToJson::to_json(sb.to_string())
     }
     _ => Json::null()
   }
@@ -430,7 +430,7 @@ fn eval_func_slice(args : Array[Json]) -> Json {
 /// Evaluates the stripQuotes() function.
 fn eval_func_strip_quotes(args : Array[Json]) -> Json {
   if args.length() == 0 {
-    return "".to_json()
+    return ToJson::to_json("")
   }
   let s = json_to_string(args[0])
   if s.length() >= 2 {
@@ -442,10 +442,10 @@ fn eval_func_strip_quotes(args : Array[Json]) -> Json {
       for i = 1; i < chars.length() - 1; i = i + 1 {
         sb.write_char(chars[i])
       }
-      return sb.to_string().to_json()
+      return ToJson::to_json(sb.to_string())
     }
   }
-  s.to_json()
+  ToJson::to_json(s)
 }
 
 ///|

@@ -2,6 +2,7 @@
 
 ///|
 /// Classification of segment content.
+#derive(Eq, Show, Debug)
 pub(all) enum SegmentType {
   /// A paragraph-level segment.
   Paragraph
@@ -9,39 +10,40 @@ pub(all) enum SegmentType {
   Section
   /// A heading segment.
   Heading
-} derive(Eq, Show)
+}
 
 ///|
 /// A lightweight segment point without text content.
 /// Used for efficient processing when the client already has the original text.
+#derive(Eq, Show)
 pub struct SegmentPoint {
   /// Start position (character offset) in the original text.
-  start : Int
+  start : Int32
   /// End position (character offset) in the original text (exclusive).
-  end : Int
+  end : Int32
   /// The type of segment.
   segment_type : SegmentType
-} derive(Eq, Show)
+}
 
 ///|
 /// Create a new SegmentPoint.
 pub fn SegmentPoint::new(
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
   segment_type : SegmentType,
 ) -> SegmentPoint {
-  { start, end, segment_type }
+  { start, end, segment_type, }
 }
 
 ///|
 /// Get the start position.
-pub fn SegmentPoint::get_start(self : SegmentPoint) -> Int {
+pub fn SegmentPoint::get_start(self : SegmentPoint) -> Int32 {
   self.start
 }
 
 ///|
 /// Get the end position.
-pub fn SegmentPoint::get_end(self : SegmentPoint) -> Int {
+pub fn SegmentPoint::get_end(self : SegmentPoint) -> Int32 {
   self.end
 }
 
@@ -53,46 +55,47 @@ pub fn SegmentPoint::get_type(self : SegmentPoint) -> SegmentType {
 
 ///|
 /// Get the length of the segment.
-pub fn SegmentPoint::length(self : SegmentPoint) -> Int {
+pub fn SegmentPoint::length(self : SegmentPoint) -> Int32 {
   self.end - self.start
 }
 
 ///|
 /// Full segment with extracted text content.
+#derive(Eq, Show)
 pub struct TextSegment {
   /// The text content of the segment.
   text : String
   /// Start position (character offset) in the original text.
-  start : Int
+  start : Int32
   /// End position (character offset) in the original text (exclusive).
-  end : Int
+  end : Int32
   /// The type of segment.
   segment_type : SegmentType
   /// Optional heading text if this is a section under a heading.
   heading_text : String?
-} derive(Eq, Show)
+}
 
 ///|
 /// Create a new TextSegment.
 pub fn TextSegment::new(
   text : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
   segment_type : SegmentType,
 ) -> TextSegment {
-  { text, start, end, segment_type, heading_text: None }
+  { text, start, end, segment_type, heading_text: None, }
 }
 
 ///|
 /// Create a new TextSegment with heading text.
 pub fn TextSegment::with_heading(
   text : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
   segment_type : SegmentType,
   heading_text : String,
 ) -> TextSegment {
-  { text, start, end, segment_type, heading_text: Some(heading_text) }
+  { text, start, end, segment_type, heading_text: Some(heading_text), }
 }
 
 ///|
@@ -103,13 +106,13 @@ pub fn TextSegment::get_text(self : TextSegment) -> String {
 
 ///|
 /// Get the start position.
-pub fn TextSegment::get_start(self : TextSegment) -> Int {
+pub fn TextSegment::get_start(self : TextSegment) -> Int32 {
   self.start
 }
 
 ///|
 /// Get the end position.
-pub fn TextSegment::get_end(self : TextSegment) -> Int {
+pub fn TextSegment::get_end(self : TextSegment) -> Int32 {
   self.end
 }
 
@@ -127,13 +130,13 @@ pub fn TextSegment::get_heading_text(self : TextSegment) -> String? {
 
 ///|
 /// Get the length of the segment.
-pub fn TextSegment::length(self : TextSegment) -> Int {
+pub fn TextSegment::length(self : TextSegment) -> Int32 {
   self.end - self.start
 }
 
 ///|
 /// Extract substring from text given character offsets.
-fn extract_substring(text : String, start : Int, end : Int) -> String {
+fn extract_substring(text : String, start : Int32, end : Int32) -> String {
   let chars = text.to_array()
   let buf = StringBuilder::new()
   let actual_end = if end > chars.length() { chars.length() } else { end }
@@ -167,29 +170,30 @@ pub fn segment_points_to_text_segments(
 /// Each strategy implements this trait to provide a consistent API.
 pub(open) trait SegmentationStrategy {
   /// Get the name of this strategy.
-  name(Self) -> String
+  fn name(Self) -> String
 
   /// Segment text and return an array of segment points.
-  segment(Self, String) -> Array[SegmentPoint]
+  fn segment(Self, String) -> Array[SegmentPoint]
 }
 
 ///|
 /// Result of window divergence calculation.
 /// Shared by tfidf and window segmentation strategies.
+#derive(Eq, Show)
 pub struct WindowDivergence {
   /// Array of divergence values between adjacent windows.
   divergence_values : Array[Double]
   /// Array of window end positions corresponding to each divergence value.
-  window_end_positions : Array[Int]
-} derive(Eq, Show)
+  window_end_positions : Array[Int32]
+}
 
 ///|
 /// Create a new WindowDivergence.
 pub fn WindowDivergence::new(
   divergence_values : Array[Double],
-  window_end_positions : Array[Int],
+  window_end_positions : Array[Int32],
 ) -> WindowDivergence {
-  { divergence_values, window_end_positions }
+  { divergence_values, window_end_positions, }
 }
 
 ///|
@@ -200,6 +204,6 @@ pub fn WindowDivergence::get_values(self : WindowDivergence) -> Array[Double] {
 
 ///|
 /// Get the window end positions.
-pub fn WindowDivergence::get_positions(self : WindowDivergence) -> Array[Int] {
+pub fn WindowDivergence::get_positions(self : WindowDivergence) -> Array[Int32] {
   self.window_end_positions
 }

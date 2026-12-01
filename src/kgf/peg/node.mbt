@@ -1,5 +1,6 @@
 ///|
 /// PEG AST Node types representing the parsed grammar expression.
+#derive(Show, Eq, Debug)
 pub enum Node {
   Empty
   Sym(String)
@@ -9,7 +10,7 @@ pub enum Node {
   Plus(Node)
   Optional(Node)
   Label(String, Node)
-} derive(Show, Eq)
+}
 
 ///|
 /// Returns true if this node is Empty.

@@ -1,13 +1,42 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "trkbt10/indexion"
 
+import {
+  "trkbt10/indexion/src/segmentation",
+  "trkbt10/indexion/src/segmentation/punctuation",
+  "trkbt10/indexion/src/segmentation/tfidf",
+  "trkbt10/indexion/src/segmentation/window",
+}
+
 // Values
+pub fn default_punctuation_config() -> @punctuation.PunctuationConfig
+
+pub fn default_tfidf_config() -> @tfidf.TfidfConfig
+
+pub fn default_window_config() -> @window.SegmentConfig
+
+pub fn new_segment_point(Int32, Int32, @segmentation.SegmentType) -> @segmentation.SegmentPoint
+
+pub fn segment(String, Strategy) -> Array[@segmentation.SegmentPoint]
+
+pub fn segment_by_divergence(String, @window.SegmentConfig) -> Array[@segmentation.SegmentPoint]
+
+pub fn segment_by_punctuation(String, @punctuation.PunctuationConfig) -> Array[@segmentation.SegmentPoint]
+
+pub fn segment_by_tfidf(String, @tfidf.TfidfConfig) -> Array[@segmentation.SegmentPoint]
+
+pub fn to_text_segments(Array[@segmentation.SegmentPoint], String) -> Array[@segmentation.TextSegment]
 
 // Errors
 
 // Types and methods
+#derive(Eq, Show)
+pub enum Strategy {
+  Punctuation
+  Tfidf
+  Window
+}
 
 // Type aliases
 
 // Traits
-

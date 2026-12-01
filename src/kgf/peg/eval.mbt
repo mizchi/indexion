@@ -2,7 +2,7 @@
 /// EvalResult represents the result of a PEG evaluation.
 pub struct EvalResult {
   ok : Bool
-  pos : Int
+  pos : Int32
   labels : Map[String, Json]
   events : Array[(String, Map[String, Json])]
 }
@@ -10,17 +10,17 @@ pub struct EvalResult {
 ///|
 /// Creates a new successful EvalResult.
 pub fn EvalResult::success(
-  pos : Int,
-  labels? : Map[String, Json] = Map::new(),
-  events? : Array[(String, Map[String, Json])] = [],
+  pos : Int32,
+  labels~ : Map[String, Json] = Map::new(),
+  events~ : Array[(String, Map[String, Json])] = [],
 ) -> EvalResult {
-  { ok: true, pos, labels, events }
+  { ok: true, pos, labels, events, }
 }
 
 ///|
 /// Creates a new failed EvalResult.
-pub fn EvalResult::failure(pos : Int) -> EvalResult {
-  { ok: false, pos, labels: Map::new(), events: [] }
+pub fn EvalResult::failure(pos : Int32) -> EvalResult {
+  { ok: false, pos, labels: Map::new(), events: [], }
 }
 
 ///|
@@ -31,7 +31,7 @@ pub fn EvalResult::is_ok(self : EvalResult) -> Bool {
 
 ///|
 /// Returns the position after evaluation.
-pub fn EvalResult::get_pos(self : EvalResult) -> Int {
+pub fn EvalResult::get_pos(self : EvalResult) -> Int32 {
   self.pos
 }
 
@@ -57,10 +57,11 @@ pub fn EvalResult::get_label(self : EvalResult, name : String) -> Json? {
 
 ///|
 /// Memo key for memoization.
+#derive(Eq, Hash, Show)
 struct MemoKey {
   node_str : String
-  pos : Int
-} derive(Eq, Hash, Show)
+  pos : Int32
+}
 
 ///|
 /// EvalContext holds the evaluation state.
@@ -73,19 +74,19 @@ struct EvalContext {
 ///|
 /// Creates a new evaluation context.
 pub fn EvalContext::new(peg : PEG, tokens : Array[@types.Tok]) -> EvalContext {
-  { peg, tokens, memo: Map::new() }
+  { peg, tokens, memo: Map::new(), }
 }
 
 ///|
 /// Converts a node to a string for memoization key.
 fn node_to_string(node : Node) -> String {
-  node.to_string()
+  @debug.to_string(node)
 }
 
 ///|
 /// Creates a memo key from a node and position.
-fn make_memo_key(node : Node, pos : Int) -> MemoKey {
-  { node_str: node_to_string(node), pos }
+fn make_memo_key(node : Node, pos : Int32) -> MemoKey {
+  { node_str: node_to_string(node), pos, }
 }
 
 ///|
@@ -125,8 +126,8 @@ fn append_events(
 fn eval_node(
   ctx : EvalContext,
   node : Node,
-  pos : Int,
-  call_rule : (String, Int) -> EvalResult,
+  pos : Int32,
+  call_rule : (String, Int32) -> EvalResult,
 ) -> EvalResult {
   let key = make_memo_key(node, pos)
   // Check memo
@@ -144,8 +145,8 @@ fn eval_node(
 fn eval_node_impl(
   ctx : EvalContext,
   node : Node,
-  pos : Int,
-  call_rule : (String, Int) -> EvalResult,
+  pos : Int32,
+  call_rule : (String, Int32) -> EvalResult,
 ) -> EvalResult {
   match node {
     Empty => EvalResult::success(pos)
@@ -164,17 +165,17 @@ fn eval_node_impl(
 fn eval_sym(
   ctx : EvalContext,
   name : String,
-  pos : Int,
-  call_rule : (String, Int) -> EvalResult,
+  pos : Int32,
+  call_rule : (String, Int32) -> EvalResult,
 ) -> EvalResult {
   if ctx.peg.is_token(name) {
     // Token match
     if pos < ctx.tokens.length() && ctx.tokens[pos].kind == name {
       let tok = ctx.tokens[pos]
       let labels : Map[String, Json] = Map::new()
-      labels.set("_last", tok.get_value().to_json())
-      labels.set("_last_pos", tok.pos.to_double().to_json())
-      labels.set("_last_len", tok.text.length().to_double().to_json())
+      labels.set("_last", ToJson::to_json(tok.get_value()))
+      labels.set("_last_pos", ToJson::to_json(tok.pos.to_double()))
+      labels.set("_last_len", ToJson::to_json(tok.text.length().to_double()))
       EvalResult::success(pos + 1, labels~)
     } else {
       EvalResult::failure(pos)
@@ -210,8 +211,8 @@ fn eval_sym(
 fn eval_seq(
   ctx : EvalContext,
   elems : Array[Node],
-  pos : Int,
-  call_rule : (String, Int) -> EvalResult,
+  pos : Int32,
+  call_rule : (String, Int32) -> EvalResult,
 ) -> EvalResult {
   let mut current_pos = pos
   let mut labels : Map[String, Json] = Map::new()
@@ -233,8 +234,8 @@ fn eval_seq(
 fn eval_choice(
   ctx : EvalContext,
   alts : Array[Node],
-  pos : Int,
-  call_rule : (String, Int) -> EvalResult,
+  pos : Int32,
+  call_rule : (String, Int32) -> EvalResult,
 ) -> EvalResult {
   for alt in alts {
     let r = eval_node(ctx, alt, pos, call_rule)
@@ -250,8 +251,8 @@ fn eval_choice(
 fn eval_star(
   ctx : EvalContext,
   child : Node,
-  pos : Int,
-  call_rule : (String, Int) -> EvalResult,
+  pos : Int32,
+  call_rule : (String, Int32) -> EvalResult,
 ) -> EvalResult {
   let mut current_pos = pos
   let mut labels : Map[String, Json] = Map::new()
@@ -273,8 +274,8 @@ fn eval_star(
 fn eval_plus(
   ctx : EvalContext,
   child : Node,
-  pos : Int,
-  call_rule : (String, Int) -> EvalResult,
+  pos : Int32,
+  call_rule : (String, Int32) -> EvalResult,
 ) -> EvalResult {
   // First iteration must succeed
   let first = eval_node(ctx, child, pos, call_rule)
@@ -302,8 +303,8 @@ fn eval_plus(
 fn eval_optional(
   ctx : EvalContext,
   child : Node,
-  pos : Int,
-  call_rule : (String, Int) -> EvalResult,
+  pos : Int32,
+  call_rule : (String, Int32) -> EvalResult,
 ) -> EvalResult {
   let r = eval_node(ctx, child, pos, call_rule)
   if r.ok {
@@ -319,8 +320,8 @@ fn eval_label(
   ctx : EvalContext,
   name : String,
   child : Node,
-  pos : Int,
-  call_rule : (String, Int) -> EvalResult,
+  pos : Int32,
+  call_rule : (String, Int32) -> EvalResult,
 ) -> EvalResult {
   let r = eval_node(ctx, child, pos, call_rule)
   if not(r.ok) {
@@ -359,7 +360,7 @@ pub fn run_parse(
   // Collect all rule match events
   let all_events : Array[(String, Map[String, Json])] = []
   // Define call_rule function that emits events for matched rules
-  fn call_rule(name : String, pos : Int) -> EvalResult {
+  fn call_rule(name : String, pos : Int32) -> EvalResult {
     match peg.get_rule(name) {
       Some(node) => {
         let result = eval_node(ctx, node, pos, call_rule)

@@ -1,10 +1,11 @@
 ///|
 /// ModulePathStyle represents the style of module path separators.
+#derive(Eq, Show, Debug)
 pub enum ModulePathStyle {
   Slash // "slash" - path/to/module
   Dot // "dot" - path.to.module
   ColonColon // "coloncol" - path::to::module
-} derive(Eq, Show)
+}
 
 ///|
 /// Converts a string to ModulePathStyle.
@@ -37,7 +38,7 @@ pub struct ResolverAlias {
 ///|
 /// Creates a new ResolverAlias with the specified parameters.
 pub fn ResolverAlias::new(pattern : String, replace : String) -> ResolverAlias {
-  { pattern, replace }
+  { pattern, replace, }
 }
 
 ///|
@@ -63,7 +64,7 @@ pub struct ResolverSpec {
   module_path_style : ModulePathStyle
   aliases : Array[ResolverAlias]
   ns_prefix : String?
-  ns_segments : Int
+  ns_segments : Int32
   rust_mod_mode : Bool
   cargo_auto_from_roots : Array[String]
 }
@@ -71,17 +72,17 @@ pub struct ResolverSpec {
 ///|
 /// Creates a new ResolverSpec with the specified parameters.
 pub fn ResolverSpec::new(
-  sources? : Array[String] = [],
-  relative_prefixes? : Array[String] = [],
-  exts? : Array[String] = [],
-  indexes? : Array[String] = [],
-  bare_prefix? : String = "",
-  module_path_style? : ModulePathStyle = Slash,
-  aliases? : Array[ResolverAlias] = [],
-  ns_prefix? : String? = None,
-  ns_segments? : Int = 0,
-  rust_mod_mode? : Bool = false,
-  cargo_auto_from_roots? : Array[String] = [],
+  sources~ : Array[String] = [],
+  relative_prefixes~ : Array[String] = [],
+  exts~ : Array[String] = [],
+  indexes~ : Array[String] = [],
+  bare_prefix~ : String = "",
+  module_path_style~ : ModulePathStyle = Slash,
+  aliases~ : Array[ResolverAlias] = [],
+  ns_prefix~ : String? = None,
+  ns_segments~ : Int32 = 0,
+  rust_mod_mode~ : Bool = false,
+  cargo_auto_from_roots~ : Array[String] = [],
 ) -> ResolverSpec {
   {
     sources,
@@ -152,7 +153,7 @@ pub fn ResolverSpec::get_ns_prefix(self : ResolverSpec) -> String? {
 
 ///|
 /// Returns the namespace segments count.
-pub fn ResolverSpec::get_ns_segments(self : ResolverSpec) -> Int {
+pub fn ResolverSpec::get_ns_segments(self : ResolverSpec) -> Int32 {
   self.ns_segments
 }
 

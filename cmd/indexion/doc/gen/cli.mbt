@@ -163,7 +163,7 @@ fn load_specs(specs_dir : String) -> Map[String, @kgf_types.KGFSpec] {
       }
     }
   } catch {
-    e => println("Warning: Could not load specs: " + e.to_string())
+    e => println("Warning: Could not load specs: " + @debug.to_string(e))
   }
   specs
 }
@@ -186,7 +186,7 @@ fn collect_files(path : String, files : Array[(String, String)]) -> Unit {
       }
     }
   } catch {
-    e => println("Warning: Could not read " + clean_path + ": " + e.to_string())
+    e => println("Warning: Could not read " + clean_path + ": " + @debug.to_string(e))
   }
 }
 
@@ -265,7 +265,7 @@ fn write_output(path : String, content : String) -> Bool {
     true
   } catch {
     e => {
-      println("Write error: " + e.to_string())
+      println("Write error: " + @debug.to_string(e))
       false
     }
   }

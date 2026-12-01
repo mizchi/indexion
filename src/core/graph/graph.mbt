@@ -3,7 +3,7 @@
 ///|
 /// Create a new empty code graph.
 pub fn CodeGraph::new() -> CodeGraph {
-  { modules: Map::new(), symbols: Map::new(), edges: [] }
+  { modules: Map::new(), symbols: Map::new(), edges: [], }
 }
 
 ///|
@@ -12,21 +12,21 @@ pub fn CodeGraph::new() -> CodeGraph {
 pub fn CodeGraph::get_or_add_module(
   self : CodeGraph,
   id : String,
-  file? : String? = None,
+  file~ : String? = None,
 ) -> ModuleNode {
   match self.modules.get(id) {
     Some(existing) =>
       // Update file path if newly provided and not already set
       match (file, existing.file) {
         (Some(f), None) => {
-          let updated = { ..existing, file: Some(f) }
+          let updated = { ..existing, file: Some(f), }
           self.modules.set(id, updated)
           updated
         }
         _ => existing
       }
     None => {
-      let node : ModuleNode = { id, file }
+      let node : ModuleNode = { id, file, }
       self.modules.set(id, node)
       node
     }
@@ -47,7 +47,7 @@ pub fn CodeGraph::get_or_add_symbol(
   match self.symbols.get(id) {
     Some(existing) => existing
     None => {
-      let node : SymbolNode = { id, name, kind, ns, module_id }
+      let node : SymbolNode = { id, name, kind, ns, module_id, }
       self.symbols.set(id, node)
       node
     }
@@ -61,9 +61,9 @@ pub fn CodeGraph::add_edge(
   kind : EdgeKind,
   from : String,
   to : String,
-  attrs? : Map[String, String] = Map::new(),
+  attrs~ : Map[String, String] = Map::new(),
 ) -> Unit {
-  let edge : Edge = { kind, from, to, attrs }
+  let edge : Edge = { kind, from, to, attrs, }
   self.edges.push(edge)
 }
 
@@ -99,19 +99,19 @@ pub fn CodeGraph::get_symbol(self : CodeGraph, id : String) -> SymbolNode? {
 
 ///|
 /// Count the number of modules.
-pub fn CodeGraph::module_count(self : CodeGraph) -> Int {
+pub fn CodeGraph::module_count(self : CodeGraph) -> Int32 {
   self.modules.length()
 }
 
 ///|
 /// Count the number of symbols.
-pub fn CodeGraph::symbol_count(self : CodeGraph) -> Int {
+pub fn CodeGraph::symbol_count(self : CodeGraph) -> Int32 {
   self.symbols.length()
 }
 
 ///|
 /// Count the number of edges.
-pub fn CodeGraph::edge_count(self : CodeGraph) -> Int {
+pub fn CodeGraph::edge_count(self : CodeGraph) -> Int32 {
   self.edges.length()
 }
 
@@ -172,7 +172,7 @@ pub fn CodeGraph::to_json_string(self : CodeGraph) -> String {
     let id = entry.0
     let m = entry.1
     let file_json : Json = match m.file {
-      Some(f) => f.to_json()
+      Some(f) => Json::string(f)
       None => Json::null()
     }
     modules_obj.set(id, { "file": file_json })
@@ -195,12 +195,12 @@ pub fn CodeGraph::to_json_string(self : CodeGraph) -> String {
   let edges_arr : Array[Json] = []
   for edge in self.edges {
     let edge_obj : Map[String, Json] = {}
-    edge_obj.set("kind", edge.kind.to_string().to_json())
-    edge_obj.set("from", edge.from.to_json())
-    edge_obj.set("to", edge.to.to_json())
+    edge_obj.set("kind", Json::string(edge.kind.to_string()))
+    edge_obj.set("from", Json::string(edge.from))
+    edge_obj.set("to", Json::string(edge.to))
     // Add attrs directly to edge object
     for attr_entry in edge.attrs {
-      edge_obj.set(attr_entry.0, attr_entry.1.to_json())
+      edge_obj.set(attr_entry.0, Json::string(attr_entry.1))
     }
     edges_arr.push(Json::object(edge_obj))
   }

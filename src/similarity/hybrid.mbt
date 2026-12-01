@@ -27,6 +27,9 @@ pub fn HybridStrategy::get_config(self : HybridStrategy) -> HybridConfig {
 }
 
 ///|
+pub extend HybridStrategy with SimilarityStrategy::{name, distance, similarity}
+
+///|
 pub impl SimilarityStrategy for HybridStrategy with name(self) {
   ignore(self)
   "hybrid"

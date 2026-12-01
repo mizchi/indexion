@@ -13,13 +13,13 @@ fn create_test_ctx() -> SemEvalCtx {
 ///|
 test "is_truthy with various values" {
   assert_eq(is_truthy(Json::null()), false)
-  assert_eq(is_truthy(true.to_json()), true)
-  assert_eq(is_truthy(false.to_json()), false)
-  assert_eq(is_truthy("".to_json()), false)
-  assert_eq(is_truthy("hello".to_json()), true)
+  assert_eq(is_truthy(ToJson::to_json(true)), true)
+  assert_eq(is_truthy(ToJson::to_json(false)), false)
+  assert_eq(is_truthy(ToJson::to_json("")), false)
+  assert_eq(is_truthy(ToJson::to_json("hello")), true)
   assert_eq(is_truthy(Json::array([])), false)
-  assert_eq(is_truthy(Json::array([1.0.to_json()])), true)
-  assert_eq(is_truthy(0.0.to_json()), true)
+  assert_eq(is_truthy(Json::array([ToJson::to_json(1.0)])), true)
+  assert_eq(is_truthy(ToJson::to_json(0.0)), true)
   assert_eq(is_truthy(Json::object({})), true)
 }
 
@@ -30,15 +30,15 @@ test "eval_expr with literals" {
   // String literal
   let str_expr = @types.SemExpr::str("hello")
   let str_result = eval_expr(str_expr, env, ctx)
-  assert_eq(str_result, "hello".to_json())
+  assert_eq(str_result, ToJson::to_json("hello"))
   // Number literal
   let num_expr = @types.SemExpr::num(42.0)
   let num_result = eval_expr(num_expr, env, ctx)
-  assert_eq(num_result, 42.0.to_json())
+  assert_eq(num_result, ToJson::to_json(42.0))
   // Boolean literal
   let bool_expr = @types.SemExpr::bool(true)
   let bool_result = eval_expr(bool_expr, env, ctx)
-  assert_eq(bool_result, true.to_json())
+  assert_eq(bool_result, ToJson::to_json(true))
   // Null literal
   let null_expr = @types.SemExpr::null()
   let null_result = eval_expr(null_expr, env, ctx)
@@ -52,32 +52,32 @@ test "eval_expr with built-in variables" {
   // file variable
   let file_expr = @types.SemExpr::variable("file")
   let file_result = eval_expr(file_expr, env, ctx)
-  assert_eq(file_result, "/project/src/test.ts".to_json())
+  assert_eq(file_result, ToJson::to_json("/project/src/test.ts"))
   // root variable
   let root_expr = @types.SemExpr::variable("root")
   let root_result = eval_expr(root_expr, env, ctx)
-  assert_eq(root_result, "/project".to_json())
+  assert_eq(root_result, ToJson::to_json("/project"))
   // language variable
   let lang_expr = @types.SemExpr::variable("language")
   let lang_result = eval_expr(lang_expr, env, ctx)
-  assert_eq(lang_result, "typescript".to_json())
+  assert_eq(lang_result, ToJson::to_json("typescript"))
 }
 
 ///|
 test "eval_expr with labels and locals" {
   let ctx = create_test_ctx()
   let labels : Map[String, Json] = {}
-  labels.set("Name", "myFunction".to_json())
+  labels.set("Name", ToJson::to_json("myFunction"))
   let env = Env::new(labels)
   // Label variable
   let label_expr = @types.SemExpr::variable("Name")
   let label_result = eval_expr(label_expr, env, ctx)
-  assert_eq(label_result, "myFunction".to_json())
+  assert_eq(label_result, ToJson::to_json("myFunction"))
   // Set local and access it
-  env.set_local("x", 10.0.to_json())
+  env.set_local("x", ToJson::to_json(10.0))
   let local_expr = @types.SemExpr::variable("x")
   let local_result = eval_expr(local_expr, env, ctx)
-  assert_eq(local_result, 10.0.to_json())
+  assert_eq(local_result, ToJson::to_json(10.0))
 }
 
 ///|
@@ -90,7 +90,7 @@ test "eval_expr with concat function" {
     @types.SemExpr::str("world"),
   ])
   let result = eval_expr(concat_expr, env, ctx)
-  assert_eq(result, "hello world".to_json())
+  assert_eq(result, ToJson::to_json("hello world"))
 }
 
 ///|
@@ -103,28 +103,28 @@ test "eval_expr with arithmetic functions" {
     @types.SemExpr::num(5.0),
   ])
   let add_result = eval_expr(add_expr, env, ctx)
-  assert_eq(add_result, 15.0.to_json())
+  assert_eq(add_result, ToJson::to_json(15.0))
   // sub
   let sub_expr = @types.SemExpr::func("sub", [
     @types.SemExpr::num(10.0),
     @types.SemExpr::num(3.0),
   ])
   let sub_result = eval_expr(sub_expr, env, ctx)
-  assert_eq(sub_result, 7.0.to_json())
+  assert_eq(sub_result, ToJson::to_json(7.0))
   // mul
   let mul_expr = @types.SemExpr::func("mul", [
     @types.SemExpr::num(4.0),
     @types.SemExpr::num(3.0),
   ])
   let mul_result = eval_expr(mul_expr, env, ctx)
-  assert_eq(mul_result, 12.0.to_json())
+  assert_eq(mul_result, ToJson::to_json(12.0))
   // div
   let div_expr = @types.SemExpr::func("div", [
     @types.SemExpr::num(20.0),
     @types.SemExpr::num(4.0),
   ])
   let div_result = eval_expr(div_expr, env, ctx)
-  assert_eq(div_result, 5.0.to_json())
+  assert_eq(div_result, ToJson::to_json(5.0))
   // div by zero
   let div_zero_expr = @types.SemExpr::func("div", [
     @types.SemExpr::num(10.0),
@@ -135,7 +135,7 @@ test "eval_expr with arithmetic functions" {
   // floor
   let floor_expr = @types.SemExpr::func("floor", [@types.SemExpr::num(3.7)])
   let floor_result = eval_expr(floor_expr, env, ctx)
-  assert_eq(floor_result, 3.0.to_json())
+  assert_eq(floor_result, ToJson::to_json(3.0))
 }
 
 ///|
@@ -147,13 +147,13 @@ test "eval_expr with eq function" {
     @types.SemExpr::str("a"),
     @types.SemExpr::str("a"),
   ])
-  assert_eq(eval_expr(eq_true, env, ctx), true.to_json())
+  assert_eq(eval_expr(eq_true, env, ctx), ToJson::to_json(true))
   // Unequal strings
   let eq_false = @types.SemExpr::func("eq", [
     @types.SemExpr::str("a"),
     @types.SemExpr::str("b"),
   ])
-  assert_eq(eval_expr(eq_false, env, ctx), false.to_json())
+  assert_eq(eval_expr(eq_false, env, ctx), ToJson::to_json(false))
 }
 
 ///|
@@ -165,13 +165,13 @@ test "eval_expr with coalesce function" {
     @types.SemExpr::str("value"),
     @types.SemExpr::str("default"),
   ])
-  assert_eq(eval_expr(coalesce1, env, ctx), "value".to_json())
+  assert_eq(eval_expr(coalesce1, env, ctx), ToJson::to_json("value"))
   // First is null
   let coalesce2 = @types.SemExpr::func("coalesce", [
     @types.SemExpr::null(),
     @types.SemExpr::str("default"),
   ])
-  assert_eq(eval_expr(coalesce2, env, ctx), "default".to_json())
+  assert_eq(eval_expr(coalesce2, env, ctx), ToJson::to_json("default"))
 }
 
 ///|
@@ -184,7 +184,7 @@ test "eval_expr with slice function" {
     @types.SemExpr::num(5.0),
   ])
   let result = eval_expr(slice_expr, env, ctx)
-  assert_eq(result, "hello".to_json())
+  assert_eq(result, ToJson::to_json("hello"))
 }
 
 ///|
@@ -195,15 +195,15 @@ test "eval_expr with stripQuotes function" {
   let strip1 = @types.SemExpr::func("stripQuotes", [
     @types.SemExpr::str("\"hello\""),
   ])
-  assert_eq(eval_expr(strip1, env, ctx), "hello".to_json())
+  assert_eq(eval_expr(strip1, env, ctx), ToJson::to_json("hello"))
   // Single quotes
   let strip2 = @types.SemExpr::func("stripQuotes", [
     @types.SemExpr::str("'world'"),
   ])
-  assert_eq(eval_expr(strip2, env, ctx), "world".to_json())
+  assert_eq(eval_expr(strip2, env, ctx), ToJson::to_json("world"))
   // No quotes
   let strip3 = @types.SemExpr::func("stripQuotes", [@types.SemExpr::str("test")])
-  assert_eq(eval_expr(strip3, env, ctx), "test".to_json())
+  assert_eq(eval_expr(strip3, env, ctx), ToJson::to_json("test"))
 }
 
 ///|
@@ -212,19 +212,19 @@ test "eval_expr with first and last functions" {
   let labels : Map[String, Json] = {}
   labels.set(
     "items",
-    Json::array(["a".to_json(), "b".to_json(), "c".to_json()]),
+    Json::array([ToJson::to_json("a"), ToJson::to_json("b"), ToJson::to_json("c")]),
   )
   let env = Env::new(labels)
   // first
   let first_expr = @types.SemExpr::func("first", [
     @types.SemExpr::variable("items"),
   ])
-  assert_eq(eval_expr(first_expr, env, ctx), "a".to_json())
+  assert_eq(eval_expr(first_expr, env, ctx), ToJson::to_json("a"))
   // last
   let last_expr = @types.SemExpr::func("last", [
     @types.SemExpr::variable("items"),
   ])
-  assert_eq(eval_expr(last_expr, env, ctx), "c".to_json())
+  assert_eq(eval_expr(last_expr, env, ctx), ToJson::to_json("c"))
   // Empty array
   labels.set("empty", Json::array([]))
   let first_empty = @types.SemExpr::func("first", [
@@ -246,8 +246,8 @@ test "eval_expr with obj function" {
   let result = eval_expr(obj_expr, env, ctx)
   match result {
     Object(obj) => {
-      assert_eq(obj.get("name"), Some("test".to_json()))
-      assert_eq(obj.get("value"), Some(42.0.to_json()))
+      assert_eq(obj.get("name"), Some(ToJson::to_json("test")))
+      assert_eq(obj.get("value"), Some(ToJson::to_json(42.0)))
     }
     _ => fail("Expected object")
   }
@@ -259,10 +259,10 @@ test "eval_expr with autoSym call" {
   let env = Env::new({})
   let sym1_expr = @types.SemExpr::call("autoSym", [])
   let sym1 = eval_expr(sym1_expr, env, ctx)
-  assert_eq(sym1, "1".to_json())
+  assert_eq(sym1, ToJson::to_json("1"))
   let sym2_expr = @types.SemExpr::call("autoSym", [])
   let sym2 = eval_expr(sym2_expr, env, ctx)
-  assert_eq(sym2, "2".to_json())
+  assert_eq(sym2, ToJson::to_json("2"))
 }
 
 ///|
@@ -277,7 +277,7 @@ test "eval_expr with scope call" {
     @types.SemExpr::str("myVar"),
   ])
   let result = eval_expr(scope_expr, env, ctx)
-  assert_eq(result, "var_123".to_json())
+  assert_eq(result, ToJson::to_json("var_123"))
   // Lookup non-existent
   let not_found_expr = @types.SemExpr::call("scope", [
     @types.SemExpr::str("value"),
@@ -328,7 +328,7 @@ test "eval_stmt let" {
   let stmt = @types.SemStmt::let_("x", @types.SemExpr::num(100.0))
   eval_stmt(stmt, env, ctx)
   // Verify local was set
-  assert_eq(env.get("x"), Some(100.0.to_json()))
+  assert_eq(env.get("x"), Some(ToJson::to_json(100.0)))
 }
 
 ///|
@@ -337,11 +337,11 @@ test "eval_stmt for" {
   let labels : Map[String, Json] = {}
   labels.set(
     "items",
-    Json::array(["a".to_json(), "b".to_json(), "c".to_json()]),
+    Json::array([ToJson::to_json("a"), ToJson::to_json("b"), ToJson::to_json("c")]),
   )
   let env = Env::new(labels)
   // Create a let statement to accumulate results
-  env.set_local("count", 0.0.to_json())
+  env.set_local("count", ToJson::to_json(0.0))
   // Create for statement that increments count
   let body = [
     @types.SemStmt::let_(
@@ -359,7 +359,7 @@ test "eval_stmt for" {
   )
   eval_stmt(stmt, env, ctx)
   // Verify count was incremented 3 times
-  assert_eq(env.get("count"), Some(3.0.to_json()))
+  assert_eq(env.get("count"), Some(ToJson::to_json(3.0)))
 }
 
 ///|
@@ -394,14 +394,14 @@ test "eval_stmt note" {
   // Verify event was added
   assert_eq(ctx.events.length(), 1)
   assert_eq(ctx.events[0].0, "Note")
-  assert_eq(ctx.events[0].1.get("type"), Some("Warning".to_json()))
+  assert_eq(ctx.events[0].1.get("type"), Some(ToJson::to_json("Warning")))
 }
 
 ///|
 test "eval_semantics with when condition" {
   let ctx = create_test_ctx()
   let labels : Map[String, Json] = {}
-  labels.set("Name", "testFunc".to_json())
+  labels.set("Name", ToJson::to_json("testFunc"))
   // Create block with when condition that is true
   let block = @types.SemOnBlock::new(
     "FunctionDecl",
@@ -473,13 +473,13 @@ test "collect_refs" {
   let ctx = create_test_ctx()
   // Add some events
   let ref_payload1 : Map[String, Json] = {}
-  ref_payload1.set("target", "sym1".to_json())
+  ref_payload1.set("target", ToJson::to_json("sym1"))
   ctx.add_event("Ref", ref_payload1)
   let note_payload : Map[String, Json] = {}
-  note_payload.set("type", "Info".to_json())
+  note_payload.set("type", ToJson::to_json("Info"))
   ctx.add_event("Note", note_payload)
   let ref_payload2 : Map[String, Json] = {}
-  ref_payload2.set("target", "sym2".to_json())
+  ref_payload2.set("target", ToJson::to_json("sym2"))
   ctx.add_event("Ref", ref_payload2)
   // Collect refs
   let refs = ctx.collect_refs()
